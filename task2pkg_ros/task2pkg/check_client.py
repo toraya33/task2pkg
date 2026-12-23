@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Toranosuke Hijiya
+# SPDX-License-Identifier: BSD-3-Clause
+
 import rclpy
 from rclpy.node import Node
 
@@ -21,7 +24,6 @@ class BelongingsClient(Node):
             'check_belongings'
         )
 
-        # Serverの起動を待つ
         while not self.set_client.wait_for_service(
             timeout_sec=1.0
         ):
@@ -36,7 +38,6 @@ class BelongingsClient(Node):
                 'Waiting for check_belongings...'
             )
 
-    # Serviceを呼び出す共通処理
     def call_service(self, client, request):
 
         future = client.call_async(request)
@@ -54,7 +55,6 @@ class BelongingsClient(Node):
 
         return future.result()
 
-    # 持ち物の状態を変更
     def set_belonging(self, name, is_present):
 
         request = SetBelonging.Request()
@@ -67,7 +67,6 @@ class BelongingsClient(Node):
             request
         )
 
-    # 忘れ物をチェック
     def check_belongings(self):
 
         request = CheckBelongings.Request()
@@ -79,7 +78,6 @@ class BelongingsClient(Node):
             request
         )
 
-    # チェック結果を表示
     def show_result(self):
 
         response = self.check_belongings()
@@ -119,7 +117,6 @@ class BelongingsClient(Node):
 
         print()
 
-    # メニュー画面
     def menu(self):
 
         while rclpy.ok():

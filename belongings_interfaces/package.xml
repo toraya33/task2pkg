@@ -4,8 +4,8 @@
   <version>0.0.1</version>
   <description>Custom services for belongings checker</description>
 
-  <maintainer email="user@example.com">user</maintainer>
-  <license>Apache-2.0</license>
+  <maintainer email="s25C1087MN@chibatech.ac.jp">Toranosuke Hijiya</maintainer>
+  <licwnse>BSD-3-Clause</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
