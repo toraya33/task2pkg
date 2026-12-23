@@ -59,16 +59,12 @@ echo "[TEST] Checking all belongings"
 result=$(ros2 service call \
     /check_belongings \
     belongings_interfaces/srv/CheckBelongings \
-    "{include_all: true}")
+    "{include_all: true}" 2>&1)
 
 echo "$result"
 
-if ! python3 -c "
-import sys
-result = sys.stdin.read()
-sys.exit(0 if 'success=True' in result or 'success: true' in result.lower() else 1)
-" <<< "$result"; then
-    echo "[ERROR] Failed to set $item"
+if ! echo "$result" | grep -Eiq 'all_ready[=:][[:space:]]*true'; then
+    echo "[ERROR] All belongings check failed"
     exit 1
 fi
 
@@ -76,36 +72,37 @@ echo "[OK] All belongings are ready"
 
 echo "[TEST] Setting 鍵 to false"
 
-ros2 service call \
+result=$(ros2 service call \
     /set_belonging \
     belongings_interfaces/srv/SetBelonging \
-    "{name: '鍵', is_present: false}"
+    "{name: '鍵', is_present: false}" 2>&1)
+
+echo "$result"
+
+if ! echo "$result" | grep -Eiq 'success[=:][[:space:]]*true'; then
+    echo "[ERROR] Failed to update 鍵"
+    exit 1
+fi
 
 echo "[TEST] Checking missing belongings"
 
 result=$(ros2 service call \
     /check_belongings \
     belongings_interfaces/srv/CheckBelongings \
-    "{include_all: true}")
+    "{include_all: true}" 2>&1)
 
 echo "$result"
 
-if ! python3 -c "
-import sys
-result = sys.stdin.read().lower()
-sys.exit(0 if 'all_ready=true' in result or 'all_ready: true' in result else 1)
-" <<< "$result"; then
-    echo "[ERROR] Belongings check failed"
-    exit 1
-fi
-if ! python3 -c "
-import sys
-result = sys.stdin.read().lower()
-sys.exit(0 if 'all_ready=false' in result or 'all_ready: false' in result else 1)
-" <<< "$result"; then
+if ! echo "$result" | grep -Eiq 'all_ready[=:][[:space:]]*false'; then
     echo "[ERROR] Missing item was not detected"
     exit 1
 fi
+
+if ! echo "$result" | grep -q 'missing_items=.*鍵'; then
+    echo "[ERROR] 鍵 was not listed as missing"
+    exit 1
+fi
+
 echo "[OK] Missing item was detected"
 
 echo "================================"
