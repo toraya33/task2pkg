@@ -44,11 +44,13 @@ for item in 財布 スマートフォン 鍵 定期券 イヤホン; do
     result=$(ros2 service call \
         /set_belonging \
         belongings_interfaces/srv/SetBelonging \
-        "{name: '$item', is_present: true}")
+        "{name: '$item', is_present: true}" 2>&1)
 
+    echo "----- Service Response -----"
     echo "$result"
+    echo "----------------------------"
 
-    if ! echo "$result" | grep -q "success: true"; then
+    if ! echo "$result" | grep -Eiq 'success[[:space:]]*[:=][[:space:]]*true'; then
         echo "[ERROR] Failed to set $item"
         exit 1
     fi
