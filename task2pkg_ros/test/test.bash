@@ -39,21 +39,19 @@ fi
 echo "[OK] Services are available"
 
 for item in 財布 スマートフォン 鍵 定期券 イヤホン; do
-    echo "[TEST] Setting $item"
+echo "[TEST] Setting $item"
+   result=$(ros2 service call \
+   /set_belonging \
+   belongings_interfaces/srv/SetBelonging \
+   "{name: '$item', is_present: true}" 2>&1)
 
-    result=$(ros2 service call \
-        /set_belonging \
-        belongings_interfaces/srv/SetBelonging \
-        "{name: '$item', is_present: true}" 2>&1)
+echo "$result"
 
-    echo "----- Service Response -----"
-    echo "$result"
-    echo "----------------------------"
-
-    if ! echo "$result" | grep -Eiq 'success[[:space:]]*[:=][[:space:]]*true'; then
-        echo "[ERROR] Failed to set $item"
-        exit 1
-    fi
+if [[ "$result" != *"SetBelonging_Response"* ]] ||
+   [[ "$result" != *"success=True"* ]]; then
+    echo "[ERROR] Failed to set $item"
+    exit 1
+fi
 done
 
 echo "[TEST] Checking all belongings"
