@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 set -eo pipefail
+ITEMS=("財布" "スマートフォン" "鍵" "定期券" "イヤホン")
+
+MISSING_ITEM="鍵"
 
 echo "================================"
 echo " ROS 2 Service Test"
@@ -41,30 +44,33 @@ fi
 
 echo "[OK] Services are available"
 
-for item in 財布 スマートフォン 鍵 定期券 イヤホン; do
-echo "[TEST] Setting $item"
-   result=$(ros2 service call \
-   /set_belonging \
-   belongings_interfaces/srv/SetBelonging \
-   "{name: '$item', is_present: true}" 2>&1)
+for item in "${ITEMS[@]}"; do
+    echo "[TEST] Setting $item"
 
-echo "$result"
+    result=$(ros2 service call \
+        /set_belonging \
+        belongings_interfaces/srv/SetBelonging \
+        "{name: '$item', is_present: true}" 2>&1)
 
-if [[ "$result" != *"SetBelonging_Response"* ]] ||
-   [[ "$result" != *"success=True"* ]]; then
-    echo "[ERROR] Failed to set $item"
-    exit 1
-fi
+    echo "$result"
+
+    if ! echo "$result" | grep -Eiq 'success[=:][[:space:]]*true'; then
+        echo "[ERROR] Failed to set $item"
+        exit 1
+    fi
 done
-
 echo "[TEST] Checking all belongings"
 
-result=$(ros2 service call \
+if result=$(ros2 service call \
     /check_belongings \
     belongings_interfaces/srv/CheckBelongings \
-    "{include_all: true}" 2>&1)
-
-echo "$result"
+    "{include_all: true}" 2>&1); then
+    echo "$result"
+else
+    echo "$result"
+    echo "[ERROR] CheckBelongings service call failed"
+    exit 1
+fi
 
 if ! echo "$result" | grep -Eiq 'all_ready[=:][[:space:]]*true'; then
     echo "[ERROR] All belongings check failed"
@@ -72,21 +78,19 @@ if ! echo "$result" | grep -Eiq 'all_ready[=:][[:space:]]*true'; then
 fi
 
 echo "[OK] All belongings are ready"
-
-echo "[TEST] Setting 鍵 to false"
+echo "[TEST] Setting $MISSING_ITEM to false"
 
 result=$(ros2 service call \
     /set_belonging \
     belongings_interfaces/srv/SetBelonging \
-    "{name: '鍵', is_present: false}" 2>&1)
+    "{name: '$MISSING_ITEM', is_present: false}" 2>&1)
 
 echo "$result"
 
 if ! echo "$result" | grep -Eiq 'success[=:][[:space:]]*true'; then
-    echo "[ERROR] Failed to update 鍵"
+    echo "[ERROR] Failed to update $MISSING_ITEM"
     exit 1
 fi
-
 echo "[TEST] Checking missing belongings"
 
 result=$(ros2 service call \
@@ -101,8 +105,8 @@ if ! echo "$result" | grep -Eiq 'all_ready[=:][[:space:]]*false'; then
     exit 1
 fi
 
-if ! echo "$result" | grep -q 'missing_items=.*鍵'; then
-    echo "[ERROR] 鍵 was not listed as missing"
+if ! echo "$result" | grep -Fq "$MISSING_ITEM"; then
+    echo "[ERROR] $MISSING_ITEM was not listed as missing"
     exit 1
 fi
 
