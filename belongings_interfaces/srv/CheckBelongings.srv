@@ -1,0 +1,6 @@
+bool include_all
+---
+bool all_ready
+string[] item_names
+bool[] present
+string[] missing_items

@@ -24,6 +24,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
+        'check_server = task2pkg.check_server:main',
+        'check_client = task2pkg.check_client:main',
         ],
     },
 )
