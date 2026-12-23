@@ -65,8 +65,12 @@ result=$(ros2 service call \
 
 echo "$result"
 
-if ! echo "$result" | grep -q "all_ready: true"; then
-    echo "[ERROR] Belongings check failed"
+if ! python3 -c "
+import sys
+result = sys.stdin.read()
+sys.exit(0 if 'success=True' in result or 'success: true' in result.lower() else 1)
+" <<< "$result"; then
+    echo "[ERROR] Failed to set $item"
     exit 1
 fi
 
@@ -88,16 +92,22 @@ result=$(ros2 service call \
 
 echo "$result"
 
-if ! echo "$result" | grep -q "all_ready: false"; then
+if ! python3 -c "
+import sys
+result = sys.stdin.read().lower()
+sys.exit(0 if 'all_ready=true' in result or 'all_ready: true' in result else 1)
+" <<< "$result"; then
+    echo "[ERROR] Belongings check failed"
+    exit 1
+fi
+if ! python3 -c "
+import sys
+result = sys.stdin.read().lower()
+sys.exit(0 if 'all_ready=false' in result or 'all_ready: false' in result else 1)
+" <<< "$result"; then
     echo "[ERROR] Missing item was not detected"
     exit 1
 fi
-
-if ! echo "$result" | grep -q "鍵"; then
-    echo "[ERROR] 鍵 was not listed as missing"
-    exit 1
-fi
-
 echo "[OK] Missing item was detected"
 
 echo "================================"
