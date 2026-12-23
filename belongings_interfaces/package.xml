@@ -1,16 +1,16 @@
-<?xml version="1.0"?>
+<!--
+SPDX-FileCopyrightText: 2026 Toranosuke Hijiya
+SPDX-License-Identifier: BSD-3-Clause
+-->
 <package format="3">
   <name>belongings_interfaces</name>
-  <version>0.0.1</version>
-  <description>Custom services for belongings checker</description>
-
+  <version>0.0.0</version>
+  <description>Interfaces for belongings checker</description>
   <maintainer email="s25C1087MN@chibatech.ac.jp">Toranosuke Hijiya</maintainer>
-  <licwnse>BSD-3-Clause</license>
+  <license>BSD-3-Clause</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-
   <build_depend>rosidl_default_generators</build_depend>
-
   <exec_depend>rosidl_default_runtime</exec_depend>
 
   <member_of_group>rosidl_interface_packages</member_of_group>
