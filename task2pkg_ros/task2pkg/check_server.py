@@ -13,6 +13,8 @@ class BelongingsServer(Node):
     def __init__(self):
         super().__init__('belongings_server')
 
+        self.belongings = {}
+
         self.set_service = self.create_service(
             SetBelonging,
             'set_belonging',
@@ -26,11 +28,34 @@ class BelongingsServer(Node):
         )
 
     def set_callback(self, request, response):
-        # 既存の持ち物登録処理
+
+        self.belongings[request.name] = request.is_present
+
+        response.success = True
+        response.message = f'{request.name} を登録しました'
+
+        self.get_logger().info(
+            f'Set belonging: {request.name}, '
+            f'present: {request.is_present}'
+        )
+
         return response
 
     def check_callback(self, request, response):
-        # 既存の持ち物確認処理
+
+        response.missing_items = [
+            item for item in request.items
+            if not self.belongings.get(item, False)
+        ]
+
+        response.present = [
+            False for _ in response.missing_items
+        ]
+
+        self.get_logger().info(
+            f'Missing items: {response.missing_items}'
+        )
+
         return response
 
 
