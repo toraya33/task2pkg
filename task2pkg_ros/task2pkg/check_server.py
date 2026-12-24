@@ -36,29 +36,29 @@ class BelongingsServer(Node):
         self.get_logger().info(
             'Belongings Server Started'
         )
-    def set_callback(self, request, response):
+def check_callback(self, request, response):
 
-        name = request.name
+        response.all_ready = all(self.items.values())
 
-        if name not in self.items:
-            response.success = False
-            response.message = f'{name} is not registered'
-            return response
+        response.missing_items = [
+            name for name, present in self.items.items()
+            if not present
+        ]
 
-        self.items[name] = request.is_present
-
-        if request.is_present:
-            status = '確認済み'
+        if request.include_all:
+            response.item_names = list(self.items.keys())
+            response.present = list(self.items.values())
         else:
-            status = '未確認'
+            response.item_names = list(response.missing_items)
+            response.present = [
+                False for _ in response.missing_items
+            ]
 
-        response.success = True
-        response.message = f'{name}: {status}'
-
-        self.get_logger().info(response.message)
+        self.get_logger().info(
+            f'Missing items: {response.missing_items}'
+        )
 
         return response
-
 def check_callback(self, request, response):
 
         response.all_ready = all(self.items.values())
