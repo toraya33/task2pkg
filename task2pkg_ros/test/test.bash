@@ -23,10 +23,10 @@ trap cleanup EXIT
 
 echo "[TEST] Waiting for services..."
 
-for i in {1..20}; do
 for i in {1..30}; do
     if ros2 service list | grep -q "/set_belonging" &&
        ros2 service list | grep -q "/check_belongings"; then
+
         if ros2 service type /check_belongings 2>/dev/null | grep -q "belongings_interfaces/srv/CheckBelongings"; then
             break
         fi
@@ -34,6 +34,7 @@ for i in {1..30}; do
 
     sleep 1
 done
+
 if ! ros2 service list | grep -q "/set_belonging"; then
     echo "[ERROR] set_belonging service not found"
     exit 1
@@ -45,7 +46,6 @@ if ! ros2 service list | grep -q "/check_belongings"; then
 fi
 
 echo "[OK] Services are available"
-
 for item in "${ITEMS[@]}"; do
     echo "[TEST] Setting $item"
 
