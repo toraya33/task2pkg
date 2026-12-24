@@ -28,7 +28,6 @@ ROS 2のService通信を利用しており、サーバーとクライアント�
 
 - Ubuntu 24.04 LTS
 - ROS 2 Jazzy
-- Python 3
 
 ## インストール方法
 
