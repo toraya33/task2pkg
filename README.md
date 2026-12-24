@@ -152,7 +152,7 @@ string[] missing_items
 リポジトリ内のテストスクリプトを実行することで、サーバーの起動やサービス通信、持ち物の登録・確認などをテストできます。
 
 ```bash
-$ bash test/test.bash
+$ bash task2pkg/test/test.bash
 ```
 
 ## ライセンス
