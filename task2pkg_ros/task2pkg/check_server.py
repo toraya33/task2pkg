@@ -41,23 +41,36 @@ class BelongingsServer(Node):
 
         return response
 
-    def check_callback(self, request, response):
+def check_callback(self, request, response):
 
-        response.missing_items = [
-            item for item in request.items
-            if not self.belongings.get(item, False)
+    all_items = list(self.belongings.keys())
+
+    response.missing_items = [
+        item for item in all_items
+        if not self.belongings[item]
+    ]
+
+    response.all_ready = len(response.missing_items) == 0
+
+    if request.include_all:
+        response.item_names = all_items
+
+        response.present = [
+            self.belongings[item]
+            for item in all_items
         ]
+    else:
+        response.item_names = response.missing_items
 
         response.present = [
             False for _ in response.missing_items
         ]
 
-        self.get_logger().info(
-            f'Missing items: {response.missing_items}'
-        )
+    self.get_logger().info(
+        f'Missing items: {response.missing_items}'
+    )
 
-        return response
-
+    return response
 
 def main(args=None):
 
