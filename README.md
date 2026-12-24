@@ -157,8 +157,5 @@ $ bash test/test.bash
 
 ## ライセンス
 
-このソフトウェアパッケージは、BSD-3-Clauseライセンスの下で公開されています。
-
-詳細は `LICENSE` ファイルを参照してください。
-
-Copyright (c) 2026 Toranosuke Hijiya
+- このソフトウェアパッケージは、BSD-3-Clauseライセンスの下で公開されています。
+- Copyright (c) 2026 Toranosuke Hijiya
