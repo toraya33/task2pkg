@@ -1,3 +1,5 @@
+# SPDX-FileCopyrightText: 2026 Toranosuke Hijiya
+# SPDX-License-Identifier: BSD-3-Clause
 from setuptools import find_packages, setup
 
 package_name = 'task2pkg'
