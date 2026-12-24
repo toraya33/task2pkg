@@ -13,23 +13,13 @@ class BelongingsServer(Node):
     def __init__(self):
         super().__init__('belongings_server')
 
-        # 持ち物の初期データ
-        self.items = {
-            '財布': False,
-            'スマートフォン': False,
-            '鍵': False,
-            '定期券': False,
-            'イヤホン': False
-        }
-
-        # 持ち物の状態を変更するService
+    ITEMS=("財布" "スマートフォン" "鍵" "定期券" "イヤホン")
         self.set_service = self.create_service(
             SetBelonging,
             'set_belonging',
             self.set_callback
         )
 
-        # 持ち物を確認するService
         self.check_service = self.create_service(
             CheckBelongings,
             'check_belongings',
@@ -40,7 +30,6 @@ class BelongingsServer(Node):
             'Belongings Server Started'
         )
 
-    # 持ち物の状態を変更
     def set_callback(self, request, response):
 
         name = request.name
@@ -64,7 +53,6 @@ class BelongingsServer(Node):
 
         return response
 
-    # 持ち物の一覧を確認
     def check_callback(self, request, response):
 
         response.all_ready = all(self.items.values())
