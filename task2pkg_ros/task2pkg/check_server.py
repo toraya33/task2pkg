@@ -13,7 +13,14 @@ class BelongingsServer(Node):
     def __init__(self):
         super().__init__('belongings_server')
 
-    ITEMS=("財布" "スマートフォン" "鍵" "定期券" "イヤホン")
+        self.items = {
+            '財布': False,
+            'スマートフォン': False,
+            '鍵': False,
+            '定期券': False,
+            'イヤホン': False
+        }
+
         self.set_service = self.create_service(
             SetBelonging,
             'set_belonging',
@@ -29,7 +36,6 @@ class BelongingsServer(Node):
         self.get_logger().info(
             'Belongings Server Started'
         )
-
     def set_callback(self, request, response):
 
         name = request.name
