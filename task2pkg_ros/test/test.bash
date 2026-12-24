@@ -14,6 +14,8 @@ echo "================================"
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
 
+echo "[TEST] Starting server..."
+
 ros2 run task2pkg check_server > /tmp/server.log 2>&1 &
 SERVER_PID=$!
 cleanup() {
@@ -23,25 +25,32 @@ trap cleanup EXIT
 
 echo "[TEST] Waiting for services..."
 
+SERVICE_READY=false
+
 for i in {1..30}; do
+
+    # サーバーが終了していないか確認
+    if ! kill -0 "$SERVER_PID" 2>/dev/null; then
+        echo "[ERROR] Server process stopped"
+        cat /tmp/server.log
+        exit 1
+    fi
+
     if ros2 service list | grep -q "/set_belonging" &&
        ros2 service list | grep -q "/check_belongings"; then
 
-        if ros2 service type /check_belongings 2>/dev/null | grep -q "belongings_interfaces/srv/CheckBelongings"; then
-            break
-        fi
+        SERVICE_READY=true
+        break
     fi
 
     sleep 1
 done
 
-if ! ros2 service list | grep -q "/set_belonging"; then
-    echo "[ERROR] set_belonging service not found"
-    exit 1
-fi
-
-if ! ros2 service list | grep -q "/check_belongings"; then
-    echo "[ERROR] check_belongings service not found"
+if [ "$SERVICE_READY" = false ]; then
+    echo "[ERROR] Services were not found"
+    echo "===== Server Log ====="
+    cat /tmp/server.log
+    echo "======================"
     exit 1
 fi
 
