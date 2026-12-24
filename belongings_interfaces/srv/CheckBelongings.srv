@@ -1,6 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Toranosuke Hijiya
 # SPDX-License-Identifier: BSD-3-Clausebool
 
+bool include_all
 ---
 bool all_ready
 string[] item_names
