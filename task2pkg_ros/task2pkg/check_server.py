@@ -53,7 +53,7 @@ class BelongingsServer(Node):
 
         return response
 
-    def check_callback(self, request, response):
+def check_callback(self, request, response):
 
         response.all_ready = all(self.items.values())
 
@@ -66,7 +66,7 @@ class BelongingsServer(Node):
             response.item_names = list(self.items.keys())
             response.present = list(self.items.values())
         else:
-            response.item_names = response.missing_items
+            response.item_names = list(response.missing_items)
             response.present = [
                 False for _ in response.missing_items
             ]
