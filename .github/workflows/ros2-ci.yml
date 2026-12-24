@@ -60,3 +60,5 @@ jobs:
           source /opt/ros/jazzy/setup.bash
           colcon build --symlink-install
 
+      - name: Run tests
+        run: bash src/task2pkg/task2pkg_ros/test/test.bash
